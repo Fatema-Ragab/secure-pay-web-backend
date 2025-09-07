@@ -1,4 +1,4 @@
-package com.fatema.securepay_web;
+package com.fatema.securepay_web.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

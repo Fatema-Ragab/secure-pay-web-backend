@@ -25,8 +25,11 @@ dependencies {
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-}
+	// BouncyCastle for AES-OCB support
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
 
+}
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
