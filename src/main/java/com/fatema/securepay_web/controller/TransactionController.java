@@ -5,7 +5,7 @@ import com.fatema.securepay_web.entity.Merchant;
 import com.fatema.securepay_web.entity.Transaction;
 import com.fatema.securepay_web.repository.MerchantRepository;
 import com.fatema.securepay_web.repository.TransactionRepository;
-import com.fatema.securepay_web.service.AesOcbService;
+import com.fatema.securepay_web.service.AesGcmService;
 import com.fatema.securepay_web.service.HmacService;
 import com.fatema.securepay_web.util.CryptoUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +25,7 @@ public class TransactionController {
     private static final Logger logger = LoggerFactory.getLogger(KeyExchangeController.class);
 
     @Autowired
-    private AesOcbService aesOcbService;
+    private AesGcmService aesGcmService;
     @Autowired
     private HmacService hmacService;
     @Autowired
@@ -79,7 +79,7 @@ public class TransactionController {
             byte[] iv = CryptoUtils.fromBase64(request.getPan().getIv());
             byte[] panCiphertext = CryptoUtils.fromBase64(request.getPan().getPanCiphertext());
 
-            byte[] decryptedPan = aesOcbService.aesOcbDecrypt(aesKey, iv, panCiphertext);
+            byte[] decryptedPan = aesGcmService.aesOcbDecrypt(aesKey, iv, panCiphertext);
             String pan = CryptoUtils.bytesToString(decryptedPan);
 
             // 6. Create transaction
