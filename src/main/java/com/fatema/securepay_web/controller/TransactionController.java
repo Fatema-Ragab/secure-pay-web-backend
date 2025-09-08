@@ -9,6 +9,8 @@ import com.fatema.securepay_web.service.AesOcbService;
 import com.fatema.securepay_web.service.HmacService;
 import com.fatema.securepay_web.util.CryptoUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +21,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/transactions")
 public class TransactionController {
+
+    private static final Logger logger = LoggerFactory.getLogger(KeyExchangeController.class);
 
     @Autowired
     private AesOcbService aesOcbService;
@@ -37,11 +41,14 @@ public class TransactionController {
             @RequestHeader("X-Signature") String signature,
             @RequestHeader("X-Timestamp") String timestamp) {
 
+
+
         try {
             // 1. Verify timestamp (within 5 minutes)
             long requestTime = Long.parseLong(timestamp);
             long currentTime = System.currentTimeMillis();
             if (Math.abs(currentTime - requestTime) > 300000) { // 5 minutes
+                logger.warn("Request time is out of range, Merchant ID: " + request.getMerchantId());
                 return ResponseEntity.status(401).body(Map.of("error", "Request expired"));
             }
 
@@ -50,6 +57,7 @@ public class TransactionController {
                     .orElse(null);
 
             if (merchant == null || merchant.getHmacKeyBase64() == null) {
+                logger.warn("Merchant not found or has no Hmac key, Merchant ID: " + request.getMerchantId());
                 return ResponseEntity.status(401).body(Map.of("error", "Invalid merchant or no keys"));
             }
 
@@ -62,6 +70,7 @@ public class TransactionController {
                     CryptoUtils.stringToBytes(signatureBase), signature);
 
             if (!hmacValid) {
+                logger.warn("Signature verification failed, Merchant ID: " + request.getMerchantId());
                 return ResponseEntity.status(401).body(Map.of("error", "Invalid HMAC signature"));
             }
 
@@ -92,7 +101,7 @@ public class TransactionController {
             ));
 
         } catch (Exception e) {
-            e.printStackTrace(); // For debugging
+            logger.error(e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of("error", "Transaction failed"));
         }
     }

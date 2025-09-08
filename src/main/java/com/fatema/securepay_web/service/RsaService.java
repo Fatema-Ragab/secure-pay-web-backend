@@ -15,8 +15,17 @@ public class RsaService {
 
     public byte[] rsaEncryptWithPublic(PublicKey key, byte[] data) {
         try {
+            // Create OAEP parameter spec with SHA-256 (to match frontend)
+            OAEPParameterSpec oaepSpec = new OAEPParameterSpec(
+                    "SHA-256",           // Hash algorithm - matches frontend
+                    "MGF1",              // Mask generation function
+                    MGF1ParameterSpec.SHA256,  // MGF parameter - also SHA-256
+                    PSource.PSpecified.DEFAULT // PSource
+            );
+
             Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPPadding");
             cipher.init(Cipher.ENCRYPT_MODE, key);
+            //cipher.init(Cipher.ENCRYPT_MODE, key, oaepSpec); // <- ADD oaepSpec HERE!
             return cipher.doFinal(data);
         } catch (Exception e) {
             throw new RuntimeException("RSA encryption failed", e);
